@@ -17,6 +17,9 @@ jobs:
           cache: true # pnpm ストアのキャッシュを有効化
           install: true # 自動的に pnpm install を実行
       - run: pnpm run build && pnpm run test
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
