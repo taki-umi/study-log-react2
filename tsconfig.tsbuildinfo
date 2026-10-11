@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/domain/record.ts","./src/lib/clients/firebase.ts","./src/lib/clients/supabase.ts","./src/tests/appcomponent.spec.tsx"],"version":"6.0.3"}
