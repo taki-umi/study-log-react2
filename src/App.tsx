@@ -88,39 +88,34 @@ export const App = () => {
             </div>
             {error && <p className="mt-3 text-sm text-rose-500">{error}</p>}
 
-            <table className="mt-6 w-full border-separate border-spacing-y-3">
-              <thead>
-                <tr>
-                  <th className="text-left text-xs font-medium text-slate-500 px-4">タイトル</th>
-                  <th className="text-left text-xs font-medium text-slate-500 px-4">学習時間</th>
-                  <th className="px-4" />
-                </tr>
-              </thead>
-              <tbody>
-                {records.map((record) => (
-                  <tr
-                    key={record.id}
-                    className="bg-white border border-slate-100 rounded-xl shadow-sm"
-                  >
-                    <td className="px-4 py-4 rounded-l-xl border-y border-l border-slate-100 text-sm text-slate-700">
-                      {record.title}
-                    </td>
-                    <td className="px-4 py-4 border-y border-slate-100 text-sm font-medium text-slate-800">
-                      {record.time}分
-                    </td>
-                    <td className="px-4 py-4 rounded-r-xl border-y border-r border-slate-100 text-right">
-                      <button
-                        onClick={() => deleteRecord(record.id)}
-                        disabled={loading}
-                        className="text-slate-400 hover:text-rose-500 transition-colors text-sm"
-                      >
-                        削除
-                      </button>
-                    </td>
+            <div className="mt-6 rounded-2xl border border-slate-200 overflow-hidden">
+              <table className="w-full border-collapse">
+                <thead className="bg-sky-600">
+                  <tr>
+                    <th className="text-left text-xs font-medium text-white px-4 py-3">タイトル</th>
+                    <th className="text-left text-xs font-medium text-white px-4 py-3">学習時間</th>
+                    <th className="px-4 py-3" />
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {records.map((record) => (
+                    <tr key={record.id} className="bg-white hover:bg-slate-50 transition-colors">
+                      <td className="px-4 py-3 text-sm text-slate-700">{record.title}</td>
+                      <td className="px-4 py-3 text-sm font-medium text-slate-800">{record.time}分</td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          onClick={() => deleteRecord(record.id)}
+                          disabled={loading}
+                          className="text-slate-400 hover:text-rose-500 transition-colors text-sm"
+                        >
+                          削除
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             <div className="mt-6 bg-sky-50 text-sky-900 rounded-xl p-4 text-right">
               <p className="font-bold">
