@@ -1,18 +1,20 @@
 import { createClient } from "@supabase/supabase-js"
 import { Record } from "../../domain/record"
+import { Records } from "../../domain/records"
+import { RecordDto, toRecordDomain } from "./dto"
 
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
 )
 
-export const getAllTodos = async (): Promise<Record[]> => {
+export const getAllTodos = async (): Promise<Records> => {
   const { data, error } = await supabase.from("study-record").select("*")
   if (error) {
     console.log("getAllTodos error: ", error)
-    return []
+    return new Records([])
   }
-  return data as Record[]
+  return new Records(((data ?? []) as RecordDto[]).map(toRecordDomain))
 }
 
 export const insertTodo = async (title: string, time: number): Promise<{record: Record, error: boolean}> => {
@@ -24,7 +26,7 @@ export const insertTodo = async (title: string, time: number): Promise<{record: 
     console.log(error)
     return { record: {} as Record, error: true }
   }
-  return { record: (data as Record[])[0], error: false }
+  return { record: toRecordDomain((data as RecordDto[])[0]), error: false }
 }
 
 export const deleteTodo = async (id: number): Promise<{record: Record[], error: boolean}> => {
@@ -37,5 +39,5 @@ export const deleteTodo = async (id: number): Promise<{record: Record[], error: 
     console.log(error)
     return { record: [], error: true }
   }
-  return { record: data as Record[], error: false }
+  return { record: ((data ?? []) as RecordDto[]).map(toRecordDomain), error: false }
 }

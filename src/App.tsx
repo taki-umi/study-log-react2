@@ -1,39 +1,18 @@
 import { useEffect, useState } from "react"
-import { Record } from "./domain/record"
-import { getAllTodos, insertTodo, deleteTodo } from "./lib/clients/supabase"
+import { Records } from "./domain/records"
+import { getAllTodos, insertTodo, deleteTodo } from "./infrastructure/supabase/client"
+import { InputForm } from "./components/InputForm"
 
 export const App = () => {
-  const [records, setRecords] = useState<Record[]>([])
+  const [records, setRecords] = useState(new Records([]))
   const [loading, setLoading] = useState(false)
-  const [title, setTitle] = useState("")
-  const [time, setTime] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
   const fetchRecords = async () => {
     setLoading(true)
-    const records = await getAllTodos()
-    setRecords(records)
-    setLoading(false)
-  }
-
-  const addTodo = async () => {
-    setLoading(true)
-    if (!title || !Number.isFinite(time) || time <= 0) {
-      setError("タイトルと時間を正しく入力してください")
-      setLoading(false)
-      return
-    }
-    setError(null)
-    const newRecord = await insertTodo(title, time)
-    if (newRecord.error) {
-      setError("追加に失敗しました")
-      setLoading(false)
-      return
-    }
-    setError(null)
-    setRecords([...records, newRecord.record])
-    setTitle("")
-    setTime(0)
+    const fetchedRecords = await getAllTodos()
+    setRecords(fetchedRecords)
     setLoading(false)
   }
 
@@ -46,7 +25,7 @@ export const App = () => {
       return
     }
     setError(null)
-    setRecords(records.filter((record) => record.id !== id))
+    setRecords(new Records(records.getRecordList().filter((record) => record.id !== id)))
     setLoading(false)
   }
 
@@ -63,29 +42,10 @@ export const App = () => {
           <p className="mt-3 text-sm text-slate-500">読み込み中...</p>
         ) : (
           <>
-            <div className="mt-6 flex items-center gap-3">
-              <input
-                type="text"
-                placeholder="タイトル"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="flex-1 min-w-0 bg-slate-50/50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"
-              />
-              <input
-                type="number"
-                placeholder="時間（分）"
-                value={time}
-                onChange={(e) => setTime(Number(e.target.value))}
-                className="w-28 bg-slate-50/50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"
-              />
-              <button
-                onClick={addTodo}
-                disabled={loading}
-                className="bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium rounded-lg px-4 py-2 transition-colors"
-              >
-                追加
-              </button>
-            </div>
+            <button onClick={() => setIsModalOpen(true)} className="mt-6 bg-sky-600 text-white rounded-lg px-4 py-2 text-sm font-medium hover:bg-sky-700 transition-colors">
+              新規作成
+            </button>
+            <InputForm isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} records={records} setRecords={setRecords} />
             {error && <p className="mt-3 text-sm text-rose-500">{error}</p>}
 
             <div className="mt-6 rounded-2xl border border-slate-200 overflow-hidden">
@@ -98,12 +58,13 @@ export const App = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {records.map((record) => (
+                  {records.getRecordList().map((record) => (
                     <tr key={record.id} className="bg-white hover:bg-slate-50 transition-colors">
                       <td className="px-4 py-3 text-sm text-slate-700">{record.title}</td>
                       <td className="px-4 py-3 text-sm font-medium text-slate-800">{record.time}分</td>
                       <td className="px-4 py-3 text-right">
                         <button
+                          data-testid={`delete-button-${record.id}`}
                           onClick={() => deleteRecord(record.id)}
                           disabled={loading}
                           className="text-slate-400 hover:text-rose-500 transition-colors text-sm"
@@ -119,7 +80,7 @@ export const App = () => {
 
             <div className="mt-6 bg-sky-50 text-sky-900 rounded-xl p-4 text-right">
               <p className="font-bold">
-                合計時間：{records.reduce((sum, record) => sum + record.time, 0)}分
+                合計時間：{records.getTotalTime()}分
               </p>
             </div>
           </>

@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/domain/record.ts","./src/lib/clients/firebase.ts","./src/lib/clients/supabase.ts","./src/tests/appcomponent.spec.tsx"],"version":"6.0.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/inputform.tsx","./src/domain/record.ts","./src/domain/records.ts","./src/infrastructure/firebase/client.ts","./src/infrastructure/supabase/client.ts","./src/infrastructure/supabase/dto.ts","./src/tests/appcomponent.spec.tsx"],"version":"6.0.3"}
