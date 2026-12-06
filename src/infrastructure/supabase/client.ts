@@ -29,6 +29,19 @@ export const insertTodo = async (title: string, time: number): Promise<{record: 
   return { record: toRecordDomain((data as RecordDto[])[0]), error: false }
 }
 
+export const updateTodo = async (id: number, title: string, time: number): Promise<{record: Record, error: boolean}> => {
+  const { data, error } = await supabase
+    .from("study-record")
+    .update({ title: title, time: time })
+    .eq("id", id)
+    .select()
+  if (error) {
+    console.log(error)
+    return { record: {} as Record, error: true }
+  }
+  return { record: toRecordDomain((data as RecordDto[])[0]), error: false }
+}
+
 export const deleteTodo = async (id: number): Promise<{record: Record[], error: boolean}> => {
   const { data, error } = await supabase
     .from("study-record")

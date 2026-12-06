@@ -8,6 +8,7 @@ jest.mock("../infrastructure/supabase/client", () => {
     getAllTodos: jest.fn().mockResolvedValue(new Records([ { id: 1, title: "英作文", time: 60 }, { id: 2, title: "英会話", time: 30 }, { id: 3, title: "単語学習", time: 45 } ])),
     insertTodo: jest.fn().mockImplementation((title: string, time: number) => ({ error: false, record: { id: 4, title, time: Number(time) } })),
     deleteTodo: jest.fn().mockResolvedValue({ error: false }),
+    updateTodo: jest.fn().mockImplementation((id: number, title: string, time: number) => ({ error: false, record: { id, title, time: Number(time) } })),
   };
 })
 
@@ -112,5 +113,43 @@ describe("画面表示関連", () => {
     // Then: エラーメッセージが表示されること
     expect(await screen.findByText("内容の入力は必須です")).toBeInTheDocument();
     expect(screen.getByText("時間の入力は必須です")).toBeInTheDocument();
+  });
+
+  it("編集モーダルの表示時、モーダルタイトル（「記録編集」）が存在すること", async () => {
+    // Given: データ取得済みの状態
+    const user = userEvent.setup();
+    render(<App />);
+
+    // When: 「英作文」の編集ボタンをクリックする
+    await user.click(await screen.findByTestId("edit-button-1"));
+
+    // Then: モーダルタイトル（「記録編集」）が存在すること
+    expect(await screen.findByText("記録編集")).toBeInTheDocument();
+  });
+
+  it("編集モーダルを表示し、タイトルおよび時間を入力し、「保存」ボタンをクリックした場合、対象の記録が更新されること", async () => {
+    // Given: データ取得済みの状態
+    const user = userEvent.setup();
+    render(<App />);
+
+    // When: 「英作文」の編集ボタンをクリックする
+    await user.click(await screen.findByTestId("edit-button-1"));
+
+    // And: タイトルおよび時間を入力する
+    const titleInput = await screen.findByPlaceholderText("タイトル");
+    const timeInput = await screen.findByPlaceholderText("時間（分）");
+    await user.clear(titleInput);
+    await user.type(titleInput, "更新された記録");
+    await user.clear(timeInput);
+    await user.type(timeInput, "90");
+
+    // And: 「保存」ボタンをクリックする
+    const saveButton = await screen.findByText("保存");
+    await user.click(saveButton);
+
+    // Then: 更新処理が実行されること
+    expect(await screen.findByText("更新された記録")).toBeInTheDocument();
+    expect(screen.getByText("90分")).toBeInTheDocument();
+    expect(screen.getByText("合計時間：165分")).toBeInTheDocument();
   });
 });

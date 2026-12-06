@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Records } from "./domain/records"
-import { getAllTodos, insertTodo, deleteTodo } from "./infrastructure/supabase/client"
+import { getAllTodos, deleteTodo } from "./infrastructure/supabase/client"
 import { InputForm } from "./components/InputForm"
 
 export const App = () => {
@@ -8,6 +8,8 @@ export const App = () => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [modalType, setModalType] = useState<"add" | "edit">("add")
+  const [recordId, setRecordId] = useState<number | undefined>(undefined)
 
   const fetchRecords = async () => {
     setLoading(true)
@@ -42,10 +44,13 @@ export const App = () => {
           <p className="mt-3 text-sm text-slate-500">読み込み中...</p>
         ) : (
           <>
-            <button onClick={() => setIsModalOpen(true)} className="mt-6 bg-sky-600 text-white rounded-lg px-4 py-2 text-sm font-medium hover:bg-sky-700 transition-colors">
+            <button onClick={() => {
+              setModalType("add");
+              setIsModalOpen(true);
+            }} className="mt-6 bg-sky-600 text-white rounded-lg px-4 py-2 text-sm font-medium hover:bg-sky-700 transition-colors">
               新規作成
             </button>
-            <InputForm isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} records={records} setRecords={setRecords} />
+            <InputForm modalType={modalType} isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} records={records} setRecords={setRecords} recordId={recordId} />
             {error && <p className="mt-3 text-sm text-rose-500">{error}</p>}
 
             <div className="mt-6 rounded-2xl border border-slate-200 overflow-hidden">
@@ -54,6 +59,7 @@ export const App = () => {
                   <tr>
                     <th className="text-left text-xs font-medium text-white px-4 py-3">タイトル</th>
                     <th className="text-left text-xs font-medium text-white px-4 py-3">学習時間</th>
+                    <th className="px-4 py-3" />
                     <th className="px-4 py-3" />
                   </tr>
                 </thead>
@@ -70,6 +76,20 @@ export const App = () => {
                           className="text-slate-400 hover:text-rose-500 transition-colors text-sm"
                         >
                           削除
+                        </button>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          data-testid={`edit-button-${record.id}`}
+                          onClick={() => {
+                            setModalType("edit");
+                            setIsModalOpen(true);
+                            setRecordId(record.id);
+                          }}
+                          disabled={loading}
+                          className="text-slate-400 hover:text-sky-500 transition-colors text-sm"
+                        >
+                          編集
                         </button>
                       </td>
                     </tr>
