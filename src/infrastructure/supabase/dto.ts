@@ -8,5 +8,12 @@ export class RecordDto {
 	) {}
 }
 
-export const toRecordDomain = (dto: RecordDto): Record =>
-	new Record(dto.id, dto.title, dto.time)
+export const toRecordDomain = (dto: RecordDto): Record => {
+	try {
+		return Record.create(dto.id, dto.title, dto.time)
+	}
+	catch (error) {
+		throw new Error(`Failed to convert RecordDto to Record: ${error}`)
+	}
+}
+

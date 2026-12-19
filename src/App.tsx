@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Records } from "./domain/records"
 import { getAllTodos, deleteTodo } from "./infrastructure/supabase/client"
 import { InputForm } from "./components/InputForm"
+import { RecordForm } from "./components/RecordForm"
 
 export const App = () => {
   const [records, setRecords] = useState(new Records([]))
@@ -13,22 +14,31 @@ export const App = () => {
 
   const fetchRecords = async () => {
     setLoading(true)
-    const fetchedRecords = await getAllTodos()
-    setRecords(fetchedRecords)
-    setLoading(false)
+    try {
+      const fetchedRecords = await getAllTodos()
+      setRecords(fetchedRecords)
+    }
+    catch (error) {
+      setError("データの取得に失敗しました")
+    }
+    finally {
+      setLoading(false)
+    }
   }
 
   const deleteRecord = async (id: number) => {
     setLoading(true)
-    const result = await deleteTodo(id)
-    if (result.error) {
+
+    try {
+      await deleteTodo(id)
+      setError(null)
+      setRecords(prev => prev.deleteRecord(id))
+    } catch (error) {
       setError("削除に失敗しました")
-      setLoading(false)
       return
+    } finally {
+      setLoading(false)
     }
-    setError(null)
-    setRecords(new Records(records.getRecordList().filter((record) => record.id !== id)))
-    setLoading(false)
   }
 
   useEffect(() => {
@@ -50,7 +60,7 @@ export const App = () => {
             }} className="mt-6 bg-sky-600 text-white rounded-lg px-4 py-2 text-sm font-medium hover:bg-sky-700 transition-colors">
               新規作成
             </button>
-            <InputForm modalType={modalType} isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} records={records} setRecords={setRecords} recordId={recordId} />
+            <RecordForm submitMode={modalType} records={records} setRecords={setRecords} isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} recordId={recordId} />
             {error && <p className="mt-3 text-sm text-rose-500">{error}</p>}
 
             <div className="mt-6 rounded-2xl border border-slate-200 overflow-hidden">

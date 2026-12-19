@@ -11,46 +11,42 @@ export const supabase = createClient(
 export const getAllTodos = async (): Promise<Records> => {
   const { data, error } = await supabase.from("study-record").select("*")
   if (error) {
-    console.log("getAllTodos error: ", error)
-    return new Records([])
+    throw new Error("Failed to fetch records")
   }
   return new Records(((data ?? []) as RecordDto[]).map(toRecordDomain))
 }
 
-export const insertTodo = async (title: string, time: number): Promise<{record: Record, error: boolean}> => {
+export const insertTodo = async (title: string, time: number): Promise<{record: Record}> => {
   const { data, error } = await supabase
     .from("study-record")
     .insert({ title: title, time: time })
     .select()
   if (error) {
-    console.log(error)
-    return { record: {} as Record, error: true }
+    throw new Error("Failed to insert record")
   }
-  return { record: toRecordDomain((data as RecordDto[])[0]), error: false }
+  return { record: toRecordDomain((data as RecordDto[])[0]) }
 }
 
-export const updateTodo = async (id: number, title: string, time: number): Promise<{record: Record, error: boolean}> => {
+export const updateTodo = async (id: number, title: string, time: number): Promise<{record: Record}> => {
   const { data, error } = await supabase
     .from("study-record")
     .update({ title: title, time: time })
     .eq("id", id)
     .select()
   if (error) {
-    console.log(error)
-    return { record: {} as Record, error: true }
+    throw new Error("Failed to update record")
   }
-  return { record: toRecordDomain((data as RecordDto[])[0]), error: false }
+  return { record: toRecordDomain((data as RecordDto[])[0]) }
 }
 
-export const deleteTodo = async (id: number): Promise<{record: Record[], error: boolean}> => {
+export const deleteTodo = async (id: number): Promise<{record: Record[]}> => {
   const { data, error } = await supabase
     .from("study-record")
     .delete()
     .eq("id", id)
     .select()
   if (error) {
-    console.log(error)
-    return { record: [], error: true }
+    throw new Error("Failed to delete record")
   }
-  return { record: ((data ?? []) as RecordDto[]).map(toRecordDomain), error: false }
+  return { record: ((data ?? []) as RecordDto[]).map(toRecordDomain) }
 }
