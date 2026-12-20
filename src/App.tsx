@@ -60,7 +60,9 @@ export const App = () => {
             }} className="mt-6 bg-sky-600 text-white rounded-lg px-4 py-2 text-sm font-medium hover:bg-sky-700 transition-colors">
               新規作成
             </button>
-            <RecordForm submitMode={modalType} records={records} setRecords={setRecords} isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} recordId={recordId} />
+            {isModalOpen && (
+              <RecordForm submitMode={modalType} records={records} setRecords={setRecords} isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} recordId={recordId} />
+            )}
             {error && <p className="mt-3 text-sm text-rose-500">{error}</p>}
 
             <div className="mt-6 rounded-2xl border border-slate-200 overflow-hidden">

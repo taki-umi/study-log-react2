@@ -24,17 +24,16 @@ export const RecordForm = ({ submitMode, records, setRecords, recordId, isModalO
   const modalTitle = submitMode === "add"
     ? "学習記録の追加"
     : "記録編集";
+  const isEditMode = submitMode === "edit" && recordId !== undefined;
   const {
     register,
     handleSubmit,
-    reset,
     formState: { isSubmitting, errors },
-  } = useForm<ToDoInputs>({ defaultValues: submitMode === "edit" && recordId !== undefined
-    ? {
-      title: records.getRecordById(recordId)?.title,
-      time: records.getRecordById(recordId)?.time,
-    }
-    : undefined
+  } = useForm<ToDoInputs>({
+    defaultValues: {
+      title: isEditMode ? records.getRecordById(recordId)?.title || "" : "",
+      time: isEditMode ? records.getRecordById(recordId)?.time || 0 : 0
+    },
   });
 
   const onAddSubmit: SubmitHandler<ToDoInputs> = async (data) => {
@@ -45,7 +44,6 @@ export const RecordForm = ({ submitMode, records, setRecords, recordId, isModalO
     } catch (error) {
       setError({ message: "追加に失敗しました" });
     } finally {
-      reset()
       setIsModalOpen(false)
     }
   }
@@ -58,7 +56,6 @@ export const RecordForm = ({ submitMode, records, setRecords, recordId, isModalO
     } catch (error) {
       return { error: true }
     } finally {
-      reset()
       setIsModalOpen(false)
     }
   }
@@ -124,7 +121,8 @@ export const RecordForm = ({ submitMode, records, setRecords, recordId, isModalO
           </div>
         </div>
       </form>
-      {isSubmitting && <p className="mt-3 text-sm text-slate-500">保存中...</p>}      
+      {isSubmitting && <p className="mt-3 text-sm text-slate-500">保存中...</p>}  
+      {error && <p className="mt-3 text-sm text-rose-500">{error.message}</p>}    
     </Modal>
   )
 };
