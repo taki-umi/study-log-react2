@@ -94,8 +94,8 @@ export const RecordForm = ({ submitMode, records, setRecords, recordId, isModalO
               valueAsNumber: true,
               required: "時間の入力は必須です",
               min: {
-                value: 0,
-                message: "時間は0以上である必要があります",
+                value: 1,
+                message: "時間は1以上である必要があります",
               },
             })}
             disabled={isSubmitting}

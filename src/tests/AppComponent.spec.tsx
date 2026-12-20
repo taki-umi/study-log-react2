@@ -98,7 +98,7 @@ describe("画面表示関連", () => {
     expect(screen.queryByText("英作文")).not.toBeInTheDocument();
   });
 
-  it("登録モーダル表示時、タイトル未入力および時間未入力の場合、エラーメッセージが表示されること", async () => {
+  it("登録モーダル表示時、タイトル未入力および時間が0の場合、エラーメッセージが表示されること", async () => {
     // Given: データ取得済みの状態
     const user = userEvent.setup();
     render(<App />);
@@ -112,7 +112,7 @@ describe("画面表示関連", () => {
 
     // Then: エラーメッセージが表示されること
     expect(await screen.findByText("内容の入力は必須です")).toBeInTheDocument();
-    expect(screen.getByText("時間の入力は必須です")).toBeInTheDocument();
+    expect(screen.getByText("時間は1以上である必要があります")).toBeInTheDocument();
   });
 
   it("編集モーダルの表示時、モーダルタイトル（「記録編集」）が存在すること", async () => {
